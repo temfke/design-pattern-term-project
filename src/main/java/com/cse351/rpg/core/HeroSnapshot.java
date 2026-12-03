@@ -1,23 +1,27 @@
 package com.cse351.rpg.core;
 
+import java.io.Serializable;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The saved state of one hero, stored inside a game save.
  *
  * @param templateId       prototype id the hero was created from, for example hero.knight
- * @param name             the hero's name
- * @param baseStats        permanent stats before any equipment or buffs
- * @param weaponId         id of the equipped weapon, for example weapon.iron_sword
- * @param equippedItemIds  ids of the equipped rings and talismans
+ * @param level            the hero's level
+ * @param xp               XP gathered towards the next level
+ * @param skillPoints      skill points not spent yet
+ * @param weaponId         id of the equipped weapon, for example weapon.iron_sword, may be null
+ * @param equipmentIds     ids of the equipped rings and talismans
  * @param unlockedSkillIds ids of the skills the hero has unlocked
+ * @param loadoutSkillIds  ids of the skills in the 3 Skills menu slots
  */
 public record HeroSnapshot(
         String templateId,
-        String name,
-        Map<StatType, Integer> baseStats,
+        int level,
+        int xp,
+        int skillPoints,
         String weaponId,
-        List<String> equippedItemIds,
-        List<String> unlockedSkillIds) {
+        List<String> equipmentIds,
+        List<String> unlockedSkillIds,
+        List<String> loadoutSkillIds) implements Serializable {
 }

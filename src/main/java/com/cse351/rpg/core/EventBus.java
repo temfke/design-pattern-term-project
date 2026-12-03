@@ -15,6 +15,10 @@ public class EventBus {
         listeners.add(listener);
     }
 
+    public void unsubscribe(GameEventListener listener) {
+        listeners.remove(listener);
+    }
+
     public void publish(GameEvent event) {
         for (GameEventListener listener : List.copyOf(listeners)) {
             listener.onEvent(event);
