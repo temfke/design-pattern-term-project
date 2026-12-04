@@ -10,8 +10,9 @@ import com.cse351.rpg.core.Unit;
 
 /**
  * Deals HP_PERCENT_PER_STACK of the owner's max HP as fire damage per stack at the start of each
- * of its turns. Defense does not lower it, but the fire affinity and the owner's other statuses
- * (Shield, Mark) do apply. Re-applying adds stacks, up to MAX_STACKS, and resets the turns.
+ * of its turns. Defense does not lower it, but the fire affinity and Shield do apply. A burn tick is
+ * not an attack, so it neither uses nor pops a Mark. Re-applying adds stacks, up to MAX_STACKS, and
+ * resets the turns.
  */
 public class BurnStatus implements StatusEffect {
 
@@ -82,7 +83,7 @@ public class BurnStatus implements StatusEffect {
         double raw = Math.max(MIN_DAMAGE, owner.getMaxHp() * HP_PERCENT_PER_STACK * stacks);
         int damage = (int) Math.round(raw * owner.getAffinity(DamageType.FIRE).getMultiplier());
         for (StatusEffect status : owner.getStatuses()) {
-            if (status != this && !status.isExpired()) {
+            if (status != this && status.getKind() != StatusKind.MARK && !status.isExpired()) {
                 damage = status.modifyIncomingDamage(damage, DamageType.FIRE);
             }
         }

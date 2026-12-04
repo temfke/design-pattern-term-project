@@ -61,6 +61,19 @@ class BurnStatusTest {
     }
 
     @Test
+    void shouldNotUseOrPopMarkWhenBurning() {
+        FakeUnit owner = new FakeUnit();
+        BurnStatus burn = new BurnStatus(2, 3);
+        owner.addStatus(new MarkStatus(0.5));
+        owner.addStatus(burn);
+
+        burn.onTurnStart(owner, ctx);
+
+        assertEquals(90, owner.getCurrentHp());
+        assertTrue(owner.hasStatus(StatusKind.MARK));
+    }
+
+    @Test
     void shouldExpireAfterItsTurns() {
         FakeUnit owner = new FakeUnit();
         BurnStatus burn = new BurnStatus(1, 3);

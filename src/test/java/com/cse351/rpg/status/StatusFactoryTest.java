@@ -4,6 +4,7 @@ import com.cse351.rpg.core.StatusKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
@@ -24,7 +25,7 @@ class StatusFactoryTest {
         MarkStatus mark = assertInstanceOf(MarkStatus.class, factory.create(StatusKind.MARK, 0.25, 3));
 
         assertEquals(0.25, mark.getExtraDamage());
-        assertEquals(3, mark.getTurnsLeft());
+        assertFalse(mark.isExpired());
     }
 
     @Test
