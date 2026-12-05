@@ -18,7 +18,8 @@ public class DamageCalculator {
     private static final int MIN_DAMAGE = 1;
 
     /**
-     * Returns the final damage the target takes. It changes nothing: the caller takes the HP off.
+     * Returns the final damage the target takes. The caller takes the HP off. Call it once per real
+     * hit, because a Mark on the target pops when it boosts a hit.
      *
      * @param from  the attacker, or the unit that owns a damaging status
      * @param to    the unit that is hit
