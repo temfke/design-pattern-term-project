@@ -7,11 +7,12 @@ import com.cse351.rpg.core.StatSource;
 import com.cse351.rpg.core.StatType;
 
 /**
- * A weapon that deals damage based on a fixed base value plus
- * STRENGTH scaling.
+ * A weapon that deals damage based on a fixed base value plus scaling
+ * from the wielder's stats.
  *
- * Other stats may appear in the grades map, but only STRENGTH
- * affects the damage calculation.
+ * Every stat in the grades map adds that stat times its grade's
+ * multiplier, so a staff with an INTELLIGENCE grade scales with
+ * Intelligence and a sword with a STRENGTH grade scales with Strength.
  */
 public class Weapon {
     // Unique identifier, used to look the weapon up and to save it
@@ -42,17 +43,17 @@ public class Weapon {
 
     /**
      * Computes the damage this weapon deals for the given stats.
-     * Damage = baseDamage + STRENGTH * STRENGTH grade multiplier.
-     * If the weapon has no STRENGTH grade, only baseDamage is returned.
+     * Damage = baseDamage + the sum, over every graded stat, of
+     * stat value * grade multiplier.
+     * A weapon with no grades returns only baseDamage.
      *
-     * @param stat the wielder's stats (including equipment and buffs)
+     * @param stats the wielder's stats (including equipment and buffs)
      * @return the damage, rounded to the nearest int
      */
-    public int computeDamage(StatSource stat) {
-        ScalingGrade grade = grades.get(StatType.STRENGTH);
+    public int computeDamage(StatSource stats) {
         double scaling = 0;
-        if (grade != null) {
-            scaling = stat.get(StatType.STRENGTH) * grade.getMultiplier();
+        for (Map.Entry<StatType, ScalingGrade> grade : grades.entrySet()) {
+            scaling += stats.get(grade.getKey()) * grade.getValue().getMultiplier();
         }
         return (int) Math.round(baseDamage + scaling);
     }
