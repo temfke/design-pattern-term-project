@@ -13,6 +13,9 @@ import com.cse351.rpg.core.StatusEffect;
 import com.cse351.rpg.core.StatusKind;
 import com.cse351.rpg.core.Unit;
 import com.cse351.rpg.core.UnitState;
+import com.cse351.rpg.effect.ApplyStatusEffect;
+import com.cse351.rpg.effect.FreezeEffect;
+import com.cse351.rpg.status.BurnStatus;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -141,6 +144,62 @@ class BattleTest {
 
         assertEquals(BattleResult.WON, run(knight, goblin));
         assertTrue(events.stream().anyMatch(e -> e.type() == EventType.STATUS_EXPIRED));
+    }
+
+    /*
+     * Round 1, in Dexterity order: the Knight freezes the Ogre, burns the Imp and knocks out the
+     * Goblin. The frozen Ogre then skips its turn, the burning Imp takes its burn damage and still
+     * acts, and the knocked-out Goblin gets no turn at all. In round 2 the Knight finishes the rest.
+     */
+    @Test
+    void shouldHandleFrozenBurningAndKnockedOutUnitsWhenInTheSameRound() {
+        FakeUnit knight = FakeUnit.hero("Knight", 50, 9, 10, 0);
+        FakeUnit ogre = FakeUnit.enemy("Ogre", 1, 5, 20, 0).acting(BattleTest::waiting);
+        FakeUnit imp = FakeUnit.enemy("Imp", 1, 4, 20, 0);
+        FakeUnit goblin = FakeUnit.enemy("Goblin", 1, 3, 20, 0).acting(BattleTest::waiting);
+        List<Integer> impHpOnItsTurn = new ArrayList<>();
+        imp.acting((self, ctx) -> {
+            impHpOnItsTurn.add(self.getCurrentHp());
+            return waiting(self, ctx);
+        });
+        knight.acting((self, ctx) -> knight.getTurnsTaken() == 1
+                ? freezeBurnAndKnockOut(self, ogre, imp, goblin)
+                : finishAll(self));
+
+        BattleResult result = battle.run(List.of(knight), List.of(ogre, imp, goblin), new Inventory());
+
+        assertEquals(BattleResult.WON, result);
+        assertEquals(List.of(knight, ogre, imp, knight), turnsStarted());
+        assertEquals(0, ogre.getTurnsTaken());
+        assertTrue(events.stream().anyMatch(e -> e.type() == EventType.TURN_STARTED
+                && e.source() == ogre && e.message().contains("skips the turn")));
+        int burnTick = (int) Math.round(imp.getMaxHp() * BurnStatus.HP_PERCENT_PER_STACK);
+        assertEquals(List.of(imp.getMaxHp() - burnTick), impHpOnItsTurn);
+        assertEquals(0, goblin.getTurnsTaken());
+        assertTrue(goblin.getState().isKnockedOut());
+    }
+
+    private static BattleAction waiting(Unit self, BattleContext ctx) {
+        return FakeUnit.action(self, "Wait", c -> { });
+    }
+
+    private static BattleAction freezeBurnAndKnockOut(Unit self, Unit frozen, Unit burning, Unit fallen) {
+        return FakeUnit.action(self, "Freeze, burn and strike", c -> {
+            new FreezeEffect(1).apply(self, frozen, c);
+            new ApplyStatusEffect(StatusKind.BURN, 1, 3).apply(self, burning, c);
+            c.dealDamage(self, fallen, DamageType.PHYSICAL, 1000);
+        });
+    }
+
+    private static BattleAction finishAll(Unit self) {
+        return FakeUnit.action(self, "Finish", c -> c.opponentsOf(self).stream()
+                .filter(target -> !target.isKnockedOut())
+                .forEach(target -> c.dealDamage(self, target, DamageType.PHYSICAL, 1000)));
+    }
+
+    /** Returns the unit of every TURN_STARTED event, in order. */
+    private List<Unit> turnsStarted() {
+        return events.stream().filter(e -> e.type() == EventType.TURN_STARTED).map(GameEvent::source).toList();
     }
 
     private BattleResult run(Unit hero, Unit enemy) {

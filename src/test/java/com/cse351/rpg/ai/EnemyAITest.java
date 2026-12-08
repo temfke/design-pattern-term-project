@@ -69,7 +69,7 @@ class EnemyAITest {
             seen.add(ai.chooseAction(goblin, against(goblin)).getName());
         }
 
-        assertEquals(Set.of("Attack Cleric", "Use skill Power Slash"), seen);
+        assertEquals(Set.of("Attack Cleric", "skill Power Slash"), seen);
     }
 
     @Test
@@ -93,7 +93,7 @@ class EnemyAITest {
         BattleAction action = new AggressiveAI().chooseAction(wolf, ctx);
         action.execute(ctx);
 
-        assertEquals("Use skill Bite", action.getName());
+        assertEquals("skill Bite", action.getName());
         assertTrue(cleric.getCurrentHp() < 20);
         assertEquals(knightHp, knight.getCurrentHp());
     }
@@ -114,7 +114,7 @@ class EnemyAITest {
 
         BattleAction action = new BossAI(calmMarker()).chooseAction(boss, against(boss));
 
-        assertEquals("Use skill Cataclysm", action.getName());
+        assertEquals("skill Cataclysm", action.getName());
     }
 
     @Test
