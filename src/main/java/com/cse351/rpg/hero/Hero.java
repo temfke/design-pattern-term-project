@@ -39,8 +39,8 @@ public class Hero extends Unit {
     /** Skill points gained on each level up. */
     public static final int POINTS_PER_LEVEL = 1;
 
-    // Number of ring/talisman slots
-    private static final int EQUIPMENT_SLOTS = 2;
+    /** Number of ring/talisman slots. */
+    public static final int EQUIPMENT_SLOTS = 2;
 
     // Used to find weapons and equipment by id when restoring a save
     private final ItemCatalog items;
@@ -201,6 +201,28 @@ public class Hero extends Unit {
         }
         this.equipment[slot] = equipment;
         refreshStats();
+    }
+
+    /**
+     * Returns the equipped weapon (used by EquipmentScreen).
+     *
+     * @return the weapon, or null if none is equipped
+     */
+    public Weapon getWeapon() {
+        return weapon;
+    }
+
+    /**
+     * Returns the ring or talisman in a slot (used by EquipmentScreen).
+     *
+     * @param slot slot index (0 to EQUIPMENT_SLOTS - 1)
+     * @return the item, or null if the slot is empty or invalid
+     */
+    public Equipment getEquipment(int slot) {
+        if (slot < 0 || slot >= EQUIPMENT_SLOTS) {
+            return null;
+        }
+        return equipment[slot];
     }
 
     /** Returns the skill tree (used by SkillTreeScreen). */
