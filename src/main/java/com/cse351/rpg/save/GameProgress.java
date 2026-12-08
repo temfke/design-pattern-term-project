@@ -63,8 +63,10 @@ public class GameProgress {
         return Collections.unmodifiableList(roster);
     }
 
+    /** Adds a hero to the roster. The gear the hero arrives with becomes owned too. */
     public void addHero(Hero hero) {
         roster.add(hero);
+        recordGear(hero);
     }
 
     /** Returns true if a hero of this template is already in the roster. */
@@ -87,6 +89,18 @@ public class GameProgress {
 
     public Inventory getInventory() {
         return inventory;
+    }
+
+    // Each piece is a new copy, so it can be swapped out and equipped again later.
+    private void recordGear(Hero hero) {
+        if (hero.getWeapon() != null) {
+            addOwnedItem(hero.getWeapon().getId());
+        }
+        for (int slot = 0; slot < Hero.EQUIPMENT_SLOTS; slot++) {
+            if (hero.getEquipment(slot) != null) {
+                addOwnedItem(hero.getEquipment(slot).getId());
+            }
+        }
     }
 
     private static Hero rebuild(HeroSnapshot snapshot, PrototypeRegistry prototypes) {

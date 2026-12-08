@@ -59,7 +59,7 @@ class SaveManagerTest {
 
         assertEquals(3, loaded.getCurrentLevel());
         assertEquals(snapshots(original), snapshots(loaded));
-        assertEquals(List.of("weapon.steel_sword"), loaded.getOwnedItemIds());
+        assertEquals(original.getOwnedItemIds(), loaded.getOwnedItemIds());
         assertEquals(Map.of("item.potion", 2), loaded.getInventory().getCounts());
         Hero before = original.getRoster().get(0);
         Hero after = loaded.getRoster().get(0);

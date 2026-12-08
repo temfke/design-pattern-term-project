@@ -21,12 +21,19 @@ public final class ItemContent {
 
     private static final int STARTER_BLADE = 5;
     private static final int STARTER_BOW = 5;
-    private static final int STARTER_MACE = 4;
-    private static final int STARTER_STAFF = 7;
+    private static final int STARTER_MACE = 5;
+    private static final int STARTER_STAFF = 2;
     private static final int HAMMER_DAMAGE = 6;
     private static final int STEEL_DAMAGE = 14;
-    private static final int RUNE_DAMAGE = 18;
+    private static final int RUNE_DAMAGE = 13;
     private static final int DRAGON_DAMAGE = 20;
+
+    private static final Map<StatType, ScalingGrade> STRENGTH_A = Map.of(StatType.STRENGTH, ScalingGrade.A);
+    private static final Map<StatType, ScalingGrade> STRENGTH_S = Map.of(StatType.STRENGTH, ScalingGrade.S);
+    private static final Map<StatType, ScalingGrade> INTELLIGENCE_A =
+            Map.of(StatType.INTELLIGENCE, ScalingGrade.A);
+    private static final Map<StatType, ScalingGrade> MACE_GRADES =
+            Map.of(StatType.STRENGTH, ScalingGrade.B, StatType.INTELLIGENCE, ScalingGrade.B);
 
     private static final int RING_BONUS = 5;
     private static final int TALISMAN_BONUS = 6;
@@ -44,14 +51,14 @@ public final class ItemContent {
 
     private static Map<String, Weapon> weapons() {
         Map<String, Weapon> weapons = new LinkedHashMap<>();
-        addWeapon(weapons, "weapon.iron_sword", "Iron Sword", STARTER_BLADE, ScalingGrade.A);
-        addWeapon(weapons, "weapon.hunting_bow", "Hunting Bow", STARTER_BOW, ScalingGrade.A);
-        addWeapon(weapons, "weapon.oak_mace", "Oak Mace", STARTER_MACE, ScalingGrade.A);
-        addWeapon(weapons, "weapon.ember_staff", "Ember Staff", STARTER_STAFF, ScalingGrade.A);
-        addWeapon(weapons, "weapon.war_hammer", "War Hammer", HAMMER_DAMAGE, ScalingGrade.A);
-        addWeapon(weapons, "weapon.steel_sword", "Steel Sword", STEEL_DAMAGE, ScalingGrade.A);
-        addWeapon(weapons, "weapon.rune_staff", "Rune Staff", RUNE_DAMAGE, ScalingGrade.A);
-        addWeapon(weapons, "weapon.dragon_blade", "Dragon Blade", DRAGON_DAMAGE, ScalingGrade.S);
+        addWeapon(weapons, "weapon.iron_sword", "Iron Sword", STARTER_BLADE, STRENGTH_A);
+        addWeapon(weapons, "weapon.hunting_bow", "Hunting Bow", STARTER_BOW, STRENGTH_A);
+        addWeapon(weapons, "weapon.oak_mace", "Oak Mace", STARTER_MACE, MACE_GRADES);
+        addWeapon(weapons, "weapon.ember_staff", "Ember Staff", STARTER_STAFF, INTELLIGENCE_A);
+        addWeapon(weapons, "weapon.war_hammer", "War Hammer", HAMMER_DAMAGE, STRENGTH_A);
+        addWeapon(weapons, "weapon.steel_sword", "Steel Sword", STEEL_DAMAGE, STRENGTH_A);
+        addWeapon(weapons, "weapon.rune_staff", "Rune Staff", RUNE_DAMAGE, INTELLIGENCE_A);
+        addWeapon(weapons, "weapon.dragon_blade", "Dragon Blade", DRAGON_DAMAGE, STRENGTH_S);
         return weapons;
     }
 
@@ -76,8 +83,8 @@ public final class ItemContent {
     }
 
     private static void addWeapon(Map<String, Weapon> weapons, String id, String name, int damage,
-                                  ScalingGrade strengthGrade) {
-        weapons.put(id, new Weapon(id, name, damage, Map.of(StatType.STRENGTH, strengthGrade)));
+                                  Map<StatType, ScalingGrade> grades) {
+        weapons.put(id, new Weapon(id, name, damage, grades));
     }
 
     private static void addEquipment(Map<String, Equipment> equipment, String id, String name,
