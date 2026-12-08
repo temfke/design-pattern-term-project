@@ -1,4 +1,5 @@
 package com.cse351.rpg.item;
+
 /**
  * Scaling grade of a weapon, from S (best) to D (worst).
  *
@@ -13,21 +14,23 @@ public enum ScalingGrade {
     D(0.1);
 
     // Scaling factor applied for this grade (higher grade = stronger scaling)
-    private double multiplier;
+    private final double multiplier;
+
     /**
- * Creates a grade with its scaling multiplier.
- *
- * @param multiplier the scaling factor for this grade
- */
-    private ScalingGrade(double multiplier){
+     * Creates a grade with its scaling multiplier.
+     *
+     * @param multiplier the scaling factor for this grade
+     */
+    ScalingGrade(double multiplier) {
         this.multiplier = multiplier;
     }
+
     /**
- * Returns the scaling multiplier of this grade.
- *
- * @return the multiplier (S = 1.5 down to D = 0.1)
- */
-    public double getMultiplier(){
+     * Returns the scaling multiplier of this grade.
+     *
+     * @return the multiplier (S = 1.5 down to D = 0.1)
+     */
+    public double getMultiplier() {
         return multiplier;
     }
 }
