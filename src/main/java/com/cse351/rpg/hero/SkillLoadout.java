@@ -33,7 +33,7 @@ public class SkillLoadout {
      * @param s    the skill to equip
      */
     public void equip(int slot, Skill s) {
-        if (slot<0 || slot >= SLOT_COUNT || s == null) {
+        if (slot < 0 || slot >= SLOT_COUNT || s == null) {
             return;
         }
         for (Skill equipped : skills) {
@@ -50,7 +50,7 @@ public class SkillLoadout {
      * @param slot the slot index (0 to SLOT_COUNT - 1)
      */
     public void clear(int slot) {
-        if(slot<0 || slot >=SLOT_COUNT){
+        if (slot < 0 || slot >= SLOT_COUNT) {
             return;
         }
         skills[slot] = null;

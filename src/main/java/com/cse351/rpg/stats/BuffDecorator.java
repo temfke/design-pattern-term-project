@@ -5,11 +5,12 @@ import com.cse351.rpg.core.StatSource;
 import com.cse351.rpg.core.StatType;
 
 /**
- * Stat decorator that applies a temporary buff or debuff (Decorator pattern).
+ * Stat decorator that applies a temporary buff or debuff.
  *
  * It wraps another StatSource and multiplies the stats affected by the
  * BuffType (e.g. POWERFUL raises STRENGTH and INTELLIGENCE by 30%).
  * Stats the buff does not affect pass through unchanged.
+ * Pattern: Decorator, role: ConcreteDecorator.
  */
 public class BuffDecorator extends StatDecorator {
     // The buff whose multiplier is applied to the wrapped stats
