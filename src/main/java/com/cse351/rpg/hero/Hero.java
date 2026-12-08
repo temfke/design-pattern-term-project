@@ -87,7 +87,10 @@ public class Hero extends Unit {
             all.put(s.getId(), s);
         }
         this.skillTree = new SkillTree(all, unlockedIds(other.skillTree));
-        fillLoadout(other.loadout.getEquipped());
+        // Each skill keeps its slot, so an empty slot stays empty
+        for (int slot = 0; slot < SkillLoadout.SLOT_COUNT; slot++) {
+            loadout.equip(slot, other.loadout.get(slot));
+        }
     }
 
     /**
@@ -177,6 +180,25 @@ public class Hero extends Unit {
         }
         loadout.equip(slot, s);
         return true;
+    }
+
+    /**
+     * Empties a Skills menu slot. Does nothing if the slot number is invalid.
+     *
+     * @param slot slot index (0 to SLOT_COUNT - 1)
+     */
+    public void unequipSkill(int slot) {
+        loadout.clear(slot);
+    }
+
+    /**
+     * Returns the skill in a Skills menu slot (used by SkillTreeScreen).
+     *
+     * @param slot slot index (0 to SLOT_COUNT - 1)
+     * @return the skill, or null if the slot is empty or invalid
+     */
+    public Skill getSkillInSlot(int slot) {
+        return loadout.get(slot);
     }
 
     /**
@@ -286,10 +308,11 @@ public class Hero extends Unit {
         for (Equipment piece : equipment) {
             equipmentIds.add(piece == null ? null : piece.getId());
         }
-        // Skills menu, in slot order
+        // Skills menu, one entry per slot (null for an empty slot) so skills keep their slot
         List<String> loadoutIds = new ArrayList<>();
-        for (Skill skill : loadout.getEquipped()) {
-            loadoutIds.add(skill.getId());
+        for (int slot = 0; slot < SkillLoadout.SLOT_COUNT; slot++) {
+            Skill skill = loadout.get(slot);
+            loadoutIds.add(skill == null ? null : skill.getId());
         }
         return new HeroSnapshot(getType().getId(), getLevel(), xp, skillPoints,
                 weapon == null ? null : weapon.getId(), equipmentIds,
@@ -321,19 +344,19 @@ public class Hero extends Unit {
         }
         skillTree = new SkillTree(allSkills, new LinkedHashSet<>(snap.unlockedSkillIds()));
 
-        // Empty the Skills menu, then refill it with the saved skills
-        // (unknown or locked ids are skipped)
+        // Empty the Skills menu, then put each saved skill back in its slot
+        // (null marks an empty slot; unknown or locked ids are skipped)
         for (int slot = 0; slot < SkillLoadout.SLOT_COUNT; slot++) {
             loadout.clear(slot);
         }
-        List<Skill> saved = new ArrayList<>();
-        for (String id : snap.loadoutSkillIds()) {
-            Skill skill = allSkills.get(id);
+        List<String> savedIds = snap.loadoutSkillIds();
+        for (int slot = 0; slot < savedIds.size() && slot < SkillLoadout.SLOT_COUNT; slot++) {
+            String id = savedIds.get(slot);
+            Skill skill = id == null ? null : allSkills.get(id);
             if (skill != null && skillTree.isUnlocked(id)) {
-                saved.add(skill);
+                loadout.equip(slot, skill);
             }
         }
-        fillLoadout(saved);
 
         // setLevel rebuilds the stats, so the new equipment is applied too
         setLevel(snap.level());
@@ -343,13 +366,6 @@ public class Hero extends Unit {
     @Override
     public Hero copy() {
         return new Hero(this);
-    }
-
-    // Puts the skills in slots 0, 1, 2... of an empty loadout, in order
-    private void fillLoadout(List<Skill> skills) {
-        for (int slot = 0; slot < skills.size() && slot < SkillLoadout.SLOT_COUNT; slot++) {
-            loadout.equip(slot, skills.get(slot));
-        }
     }
 
     // Collects the ids of a tree's unlocked skills

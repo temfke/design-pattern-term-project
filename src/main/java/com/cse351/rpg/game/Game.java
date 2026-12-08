@@ -70,8 +70,13 @@ public class Game {
     }
 
     private Game(Scanner scanner, ItemCatalog items) {
-        this(new ConsoleInput(scanner, items), new SkillTreeScreen(scanner), new SaveManager(), items,
-                consoleBus(), new Random());
+        this(scanner, items, consoleBus());
+    }
+
+    // The skill tree screen publishes SKILL_UNLOCKED on the same bus that ConsoleView listens to.
+    private Game(Scanner scanner, ItemCatalog items, EventBus eventBus) {
+        this(new ConsoleInput(scanner, items), new SkillTreeScreen(scanner, eventBus), new SaveManager(), items,
+                eventBus, new Random());
     }
 
     /** Takes every outside dependency, so a test can drive the game without a console. */

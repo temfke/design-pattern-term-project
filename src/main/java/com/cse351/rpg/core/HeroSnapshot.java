@@ -13,7 +13,8 @@ import java.util.List;
  * @param weaponId         id of the equipped weapon, for example weapon.iron_sword, may be null
  * @param equipmentIds     ids of the equipped rings and talismans
  * @param unlockedSkillIds ids of the skills the hero has unlocked
- * @param loadoutSkillIds  ids of the skills in the 3 Skills menu slots
+ * @param loadoutSkillIds  ids of the skills in the 3 Skills menu slots, one entry per slot
+ *                         (null for an empty slot)
  */
 public record HeroSnapshot(
         String templateId,

@@ -2,6 +2,8 @@ package com.cse351.rpg.hero;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -68,5 +70,41 @@ class HeroSkillTest {
         assertFalse(hero.equipSkill(1, "skill.slash"));
 
         assertEquals(1, hero.getSkills().size());
+    }
+
+    @Test
+    void shouldEmptySlotWhenSkillIsUnequipped() {
+        Hero hero = knightWithPoints(1);
+        hero.unlockSkill("skill.slash");
+        hero.equipSkill(0, "skill.slash");
+
+        hero.unequipSkill(0);
+
+        assertNull(hero.getSkillInSlot(0));
+        assertTrue(hero.getSkills().isEmpty());
+    }
+
+    @Test
+    void shouldReturnSkillByItsSlotWhenEarlierSlotIsEmpty() {
+        Hero hero = knightWithPoints(1);
+        hero.unlockSkill("skill.slash");
+
+        hero.equipSkill(2, "skill.slash");
+
+        assertNull(hero.getSkillInSlot(0));
+        assertSame(slash, hero.getSkillInSlot(2));
+        assertNull(hero.getSkillInSlot(SkillLoadout.SLOT_COUNT));
+    }
+
+    @Test
+    void shouldEquipSkillInAnotherSlotWhenItsOldSlotIsEmptied() {
+        Hero hero = knightWithPoints(1);
+        hero.unlockSkill("skill.slash");
+        hero.equipSkill(0, "skill.slash");
+
+        hero.unequipSkill(0);
+
+        assertTrue(hero.equipSkill(1, "skill.slash"));
+        assertSame(slash, hero.getSkillInSlot(1));
     }
 }

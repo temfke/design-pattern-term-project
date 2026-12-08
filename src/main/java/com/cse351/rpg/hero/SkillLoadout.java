@@ -57,6 +57,19 @@ public class SkillLoadout {
     }
 
     /**
+     * Returns the skill in a slot.
+     *
+     * @param slot the slot index (0 to SLOT_COUNT - 1)
+     * @return the skill, or null if the slot is empty or the slot number is invalid
+     */
+    public Skill get(int slot) {
+        if (slot < 0 || slot >= SLOT_COUNT) {
+            return null;
+        }
+        return skills[slot];
+    }
+
+    /**
      * Returns the equipped skills, skipping empty slots.
      *
      * @return a new list, so changing it does not affect the loadout

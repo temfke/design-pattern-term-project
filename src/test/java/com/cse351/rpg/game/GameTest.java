@@ -78,8 +78,8 @@ class GameTest {
     private void play(ScriptedPlayer player, SaveManager saves, String skillScreenInput) {
         EventBus eventBus = new EventBus();
         eventBus.subscribe(events::add);
-        new Game(player, new SkillTreeScreen(new Scanner(skillScreenInput)), saves, ItemContent.createCatalog(),
-                eventBus, new Random(1)).start();
+        new Game(player, new SkillTreeScreen(new Scanner(skillScreenInput), eventBus), saves,
+                ItemContent.createCatalog(), eventBus, new Random(1)).start();
         assertTrue(player.menuChoices.isEmpty(), "Unused choices: " + player.menuChoices);
     }
 

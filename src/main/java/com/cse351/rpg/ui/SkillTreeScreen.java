@@ -1,9 +1,14 @@
 package com.cse351.rpg.ui;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
+import com.cse351.rpg.core.EventBus;
+import com.cse351.rpg.core.EventType;
+import com.cse351.rpg.core.GameEvent;
 import com.cse351.rpg.core.Skill;
 import com.cse351.rpg.hero.Hero;
 import com.cse351.rpg.hero.SkillLoadout;
@@ -11,10 +16,13 @@ import com.cse351.rpg.hero.SkillTree;
 
 /**
  * Console screen where the player views the skill tree, unlocks skills
- * with skill points and places unlocked skills in the Skills menu slots.
+ * with skill points, places unlocked skills in the Skills menu slots and
+ * empties slots.
  *
  * It only handles input and output. The rules (cost, requirements,
- * unlocked-only equipping) are enforced by Hero and SkillTree.
+ * unlocked-only equipping) are enforced by Hero and SkillTree. Hero has
+ * no EventBus, so this screen publishes SKILL_UNLOCKED, and ConsoleView
+ * prints it.
  */
 public class SkillTreeScreen {
     // Menu choice that leaves the current menu
@@ -24,13 +32,23 @@ public class SkillTreeScreen {
     private static final int MENU_LOADOUT = 3;
     // Used when the input is not a number
     private static final int INVALID = -1;
+    // Shown for a slot that holds no skill
+    private static final String EMPTY = "(empty)";
 
     // Reads the player's input
     private final Scanner scanner;
+    // Used to publish SKILL_UNLOCKED
+    private final EventBus eventBus;
 
-    /** Creates a screen that reads from the given scanner. */
-    public SkillTreeScreen(Scanner scanner) {
+    /**
+     * Creates the skill tree screen.
+     *
+     * @param scanner  reads the player's input
+     * @param eventBus the bus SKILL_UNLOCKED is published on
+     */
+    public SkillTreeScreen(Scanner scanner, EventBus eventBus) {
         this.scanner = scanner;
+        this.eventBus = eventBus;
     }
 
     /**
@@ -38,6 +56,7 @@ public class SkillTreeScreen {
      * player chooses to leave.
      *
      * @param hero the hero whose skills are managed
+     * @throws IllegalStateException if the console input was closed
      */
     public void open(Hero hero) {
         int choice = INVALID;
@@ -51,11 +70,7 @@ public class SkillTreeScreen {
             menu.append(MENU_LOADOUT).append(") Change Skills menu\n");
             menu.append(BACK).append(") Done");
             System.out.println(menu);
-            try {
-                choice = Integer.parseInt(scanner.nextLine().trim());
-            } catch (NumberFormatException e) {
-                choice = INVALID;
-            }
+            choice = readNumber();
             if (choice == MENU_VIEW) {
                 showTree(hero);
             } else if (choice == MENU_UNLOCK) {
@@ -105,65 +120,92 @@ public class SkillTreeScreen {
         }
         out.append(BACK).append(") Back");
         System.out.println(out);
-        int pick;
-        try {
-            pick = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            pick = INVALID;
-        }
+        int pick = readNumber();
         if (pick >= 1 && pick <= options.size()) {
             Skill chosen = options.get(pick - 1);
             if (hero.unlockSkill(chosen.getId())) {
-                System.out.println("Unlocked " + chosen.getName() + ".");
+                eventBus.publish(new GameEvent(EventType.SKILL_UNLOCKED,
+                        hero.getName() + " unlocks " + chosen.getName() + ".", hero, chosen.getUnlockCost()));
             }
         }
     }
 
-    // Lets the player place an unlocked skill in one of the slots
+    // Shows every slot by its number, empty ones too, and lets the player change one
     private void loadoutMenu(Hero hero) {
-        List<Skill> unlocked = hero.getSkillTree().getUnlocked();
-        if (unlocked.isEmpty()) {
+        if (hero.getSkillTree().getUnlocked().isEmpty()) {
             System.out.println("You have no unlocked skills yet.");
             return;
         }
-        List<Skill> equipped = hero.getSkills();
         StringBuilder slots = new StringBuilder("Skills menu:\n");
         for (int i = 0; i < SkillLoadout.SLOT_COUNT; i++) {
-            String name = i < equipped.size() ? equipped.get(i).getName() : "(empty)";
-            slots.append("  ").append(i + 1).append(") ").append(name).append('\n');
+            Skill inSlot = hero.getSkillInSlot(i);
+            slots.append("  ").append(i + 1).append(") ")
+                    .append(inSlot == null ? EMPTY : inSlot.getName()).append('\n');
         }
         slots.append("Which slot (1-").append(SkillLoadout.SLOT_COUNT)
                 .append(", ").append(BACK).append(" to go back)?");
         System.out.println(slots);
-        int slot;
-        try {
-            slot = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            slot = INVALID;
+        int slot = readNumber();
+        if (slot >= 1 && slot <= SkillLoadout.SLOT_COUNT) {
+            slotMenu(hero, slot - 1);
         }
-        if (slot < 1 || slot > SkillLoadout.SLOT_COUNT) {
-            return;
+    }
+
+    /*
+     * Lets the player put an unlocked skill that is in no slot yet into the
+     * slot, or empty the slot if it holds a skill. To move a skill, the player
+     * empties its old slot first.
+     */
+    private void slotMenu(Hero hero, int slot) {
+        Set<String> equippedIds = new HashSet<>();
+        for (Skill skill : hero.getSkills()) {
+            equippedIds.add(skill.getId());
         }
-        StringBuilder list = new StringBuilder("Put which skill in slot ")
-                .append(slot).append("?\n");
-        for (int i = 0; i < unlocked.size(); i++) {
-            list.append(i + 1).append(") ").append(unlocked.get(i).getName()).append('\n');
+        List<Skill> choices = new ArrayList<>();
+        for (Skill skill : hero.getSkillTree().getUnlocked()) {
+            if (!equippedIds.contains(skill.getId())) {
+                choices.add(skill);
+            }
+        }
+        boolean filled = hero.getSkillInSlot(slot) != null;
+        int emptyOption = choices.size() + 1;
+        StringBuilder list = new StringBuilder("Put which skill in slot ").append(slot + 1).append("?\n");
+        if (choices.isEmpty()) {
+            list.append("(every unlocked skill is already in a slot)\n");
+        }
+        for (int i = 0; i < choices.size(); i++) {
+            list.append(i + 1).append(") ").append(choices.get(i).getName()).append('\n');
+        }
+        if (filled) {
+            list.append(emptyOption).append(") Empty this slot\n");
         }
         list.append(BACK).append(") Back");
         System.out.println(list);
-        int pick;
-        try {
-            pick = Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            pick = INVALID;
-        }
-        if (pick >= 1 && pick <= unlocked.size()) {
-            Skill chosen = unlocked.get(pick - 1);
-            if (hero.equipSkill(slot - 1, chosen.getId())) {
-                System.out.println(chosen.getName() + " is now in slot " + slot + ".");
-            } else {
-                System.out.println("That skill is already in another slot.");
+        int pick = readNumber();
+        if (pick >= 1 && pick <= choices.size()) {
+            Skill chosen = choices.get(pick - 1);
+            if (hero.equipSkill(slot, chosen.getId())) {
+                System.out.println(chosen.getName() + " is now in slot " + (slot + 1) + ".");
             }
+        } else if (filled && pick == emptyOption) {
+            hero.unequipSkill(slot);
+            System.out.println("Slot " + (slot + 1) + " is now empty.");
+        }
+    }
+
+    /*
+     * Reads one line as a number, or returns INVALID if it is not a number.
+     * Throws IllegalStateException if the console input was closed, the same
+     * way ConsoleInput does.
+     */
+    private int readNumber() {
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("The console input was closed");
+        }
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return INVALID;
         }
     }
 }

@@ -2,7 +2,11 @@ package com.cse351.rpg.hero;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -45,5 +49,46 @@ class HeroSnapshotTest {
         assertTrue(copy.getSkillTree().isUnlocked("skill.slash"));
         assertFalse(hero.getSkillTree().isUnlocked("skill.slash"));
         assertEquals(1, hero.getSkillPoints());
+    }
+
+    @Test
+    void shouldKeepEmptySlotWhenSnapshotIsRestored() {
+        Hero hero = TestHeroes.knight(slash);
+        hero.gainXp(LevelCurve.xpToNext(hero.getLevel()));
+        hero.unlockSkill("skill.slash");
+        hero.equipSkill(2, "skill.slash");
+
+        Hero restored = TestHeroes.knight(slash);
+        restored.restore(hero.snapshot());
+
+        assertNull(restored.getSkillInSlot(0));
+        assertNull(restored.getSkillInSlot(1));
+        assertSame(slash, restored.getSkillInSlot(2));
+    }
+
+    @Test
+    void shouldFillFirstSlotsWhenSaveListsFewerSlots() {
+        // A save written before empty slots were kept lists only the equipped skills
+        HeroSnapshot oldSave = new HeroSnapshot("hero.knight", 1, 0, 0, null, List.of(),
+                List.of("skill.slash"), List.of("skill.slash"));
+
+        Hero restored = TestHeroes.knight(slash);
+        restored.restore(oldSave);
+
+        assertSame(slash, restored.getSkillInSlot(0));
+        assertNull(restored.getSkillInSlot(1));
+    }
+
+    @Test
+    void shouldKeepEmptySlotWhenCopied() {
+        Hero hero = TestHeroes.knight(slash);
+        hero.gainXp(LevelCurve.xpToNext(hero.getLevel()));
+        hero.unlockSkill("skill.slash");
+        hero.equipSkill(1, "skill.slash");
+
+        Hero copy = hero.copy();
+
+        assertNull(copy.getSkillInSlot(0));
+        assertSame(slash, copy.getSkillInSlot(1));
     }
 }

@@ -7,6 +7,23 @@ This plan covers two of the blockers in `project-status.md`:
 
 It also lists every other fix left for Member 2 (Demir), ranked by how necessary it is. Those are in the section "Member 2's other fixes" near the end.
 
+## Status (8 Dec, evening): every item in this plan is closed
+
+| Item | Result | Where |
+|---|---|---|
+| B2 | Done | Demir's PR #11 adds `hero.ExperienceSystem`. Sinan's PR #14 uses it in `Game` and deletes the stand-in. |
+| B3 | Done | Demir's PR #10 adds the `Hero` gear getters and `ui.EquipmentScreen`. Sinan's PR #14 records starting gear as owned and adds Equipment to the camp menu. |
+| B4 | Done | Demir's PRs #10 to #13 add 42 tests. |
+| D4 | Done | Demir's PR #12. |
+| D1 | Done | Demir's PR #13 adds every graded stat. Sinan's PR #14 gives the staves Intelligence A and the Oak Mace Strength B and Intelligence B. |
+| P4 | Done | Sinan's PR #14: "1 point" and "2 points". |
+| D2, P2, P3 | Done by Member 1 | See "Optional" at the end of "Member 2's other fixes". |
+| D3 | Dropped | The team agreed not to do it. |
+
+Sinan did PRs 2, 4 and 7 as a single pull request (#14, `m3/final-integration`) rather than three. The sections below are kept as the record of the plan.
+
+**Right after Member 1 pushes D2, P2 and P3, Demir and Sinan must pull `main`.** The `SkillTreeScreen` constructor now takes an `EventBus`, so an old branch that still calls `new SkillTreeScreen(scanner)` won't compile.
+
 ### Demir's full list at a glance
 
 | Necessity | Item | What | Where in this file |
@@ -17,7 +34,7 @@ It also lists every other fix left for Member 2 (Demir), ranked by how necessary
 | **Should** | D4 | Add the `Pattern: Decorator, role: …` line to the 4 `stats` classes and run the formatter | Member 2's other fixes |
 | **Should** | D1 | Make weapon damage use every graded stat, not only Strength | Member 2's other fixes |
 | Optional | D2, D3, P2, P3 | Small events, the turn order display and two `SkillTreeScreen` details | Member 2's other fixes |
-| **Should** | Docs | Write-up for Decorator, Observer and Command, the overview, the AI usage note and his class diagram changes | `project-status.md`, section 4 |
+| **Should** | Docs | Write-up for Decorator, Observer and Command, the overview, the AI usage note | `project-status.md`, section 4 |
 
 "Must" means the game or the demo is incomplete without it. "Should" means the roadmap asks for it and a grader would notice. "Optional" means skip it if time is short.
 
@@ -110,14 +127,12 @@ The feature freeze is today, 8 December. The team should agree that these four p
      - `shouldIgnoreKnockOutWhenSourceIsHero`
      - `shouldIgnoreEventWhenTypeIsNotKnockOut`
      - `shouldPublishLevelUpAndAddSkillPointWhenXpReachesNextLevel`. `LevelCurve.xpToNext(1)` is 100, so 100 XP takes a hero from level 1 to level 2 with 1 skill point.
-4. **Update the class diagram.** In `design/class-diagram.puml`, add `+setParty(party : List<Hero>)` to the `ExperienceSystem` box.
 
 ### Member 3 (Sinan): PR `m3/use-experience-system`, after PR 1 is merged
 
 1. In `game/Game.java`, change the type of the `experience` field to `com.cse351.rpg.hero.ExperienceSystem` and create it with `new ExperienceSystem(eventBus)`. Leave `eventBus.subscribe(experience)` and `experience.setParty(...)` in `playLevel` as they are.
 2. Delete `game/StandInExperienceSystem.java`.
 3. `GameTest.shouldAutoSaveAndContinueWhenLevelIsWon` already checks that `XP_GAINED` is published and that a hero's XP is saved. It must still pass, and it needs no change.
-4. In `design/m3-documentation.md` §6, remove `game.StandInExperienceSystem` from the new classes.
 
 ### Fix 1 is done when
 
@@ -189,7 +204,6 @@ If the team runs out of time, the fallback is to let any hero equip any owned it
    - `shouldNotOfferItemWhenAnotherHeroWearsIt`
    - `shouldOfferItemWhenPlayerOwnsASecondCopy`
    - `shouldRaiseStatWhenEquipmentIsEquipped`. For example, the Iron Ring adds 5 Defense.
-4. **Update the class diagram.** In `design/class-diagram.puml`, add an `EquipmentScreen` box to `ui` with a dependency on `Hero`, and add `getWeapon()`, `getEquipment(slot)` and `EQUIPMENT_SLOTS` to the `Hero` box. The design then has 79 classes.
 
 ### Member 3 (Sinan): PR `m3/equipment-camp`, after PR 3 is merged
 
@@ -208,7 +222,6 @@ If the team runs out of time, the fallback is to let any hero equip any owned it
    - In `src/test/java/com/cse351/rpg/save/`: `shouldOwnStartingWeaponWhenHeroIsAdded`, and `shouldKeepEquippedRingWhenSaveIsRestored` (equip a ring, `createSave()`, `restore(...)`, and check that the ring is still in its slot).
    - In `GameTest`: `shouldOpenEquipmentFromCampWhenLevelIsWon`, with the choices "New game", "Equipment", "Knight", "Done", "Main menu" and "Quit".
 5. **Remove the old save.** After merging, delete your local `saves/save.dat`. Saves made before this change don't list the starting weapons as owned.
-6. **Update `design/m3-documentation.md` §6** with the `GameProgress.addHero` change and the new camp menu.
 
 ### Fix 2 is done when
 
@@ -309,12 +322,12 @@ The design says "Weapon damage = baseDamage + sum over stats of stat × ScalingG
 
 ### Optional: skip these if time is short
 
-| Item | What | How, if there is time |
-|---|---|---|
-| D2 | `SKILL_UNLOCKED` and `ITEM_USED` are never published. Nothing listens to them, so a player sees no difference. | Let `SkillTreeScreen` print or publish after a successful `unlockSkill`, and let `UseItemAction` publish `ITEM_USED` through `ctx.getEventBus()` after the item is used. |
-| D3 | `ConsoleView` doesn't show the turn order. | On `BATTLE_STARTED`, or at the first `TURN_STARTED` of a round, print the names in turn order. This needs the order from `Battle`, so agree on it with Member 1 first. |
-| P2 | `SkillTreeScreen` can't empty a slot or move a skill to another slot. The display bug needs an empty middle slot, which the current game never creates. | Add "Empty a slot" to the loadout menu, and build the slot list from slot numbers instead of `getEquipped()`. |
-| P3 | `SkillTreeScreen` reads `scanner.nextLine()` without `hasNextLine()`. It only crashes if the console input is closed. | Check `scanner.hasNextLine()` first, as `ConsoleInput.chooseOption` does, or reuse `PlayerInput.chooseOption` like `EquipmentScreen`. |
+| Item | What | How, if there is time | Result |
+|---|---|---|---|
+| D2 | `SKILL_UNLOCKED` and `ITEM_USED` are never published. Nothing listens to them, so a player sees no difference. | Let `SkillTreeScreen` print or publish after a successful `unlockSkill`, and let `UseItemAction` publish `ITEM_USED` through `ctx.getEventBus()` after the item is used. | **Done by Member 1.** `UseItemAction` publishes `ITEM_USED` ("Inventory: Potion x2", with the count left as the amount). `SkillTreeScreen(Scanner, EventBus)` publishes `SKILL_UNLOCKED` ("Knight unlocks Sunder.") in place of its old print, and `Game` passes the bus that `ConsoleView` listens to. |
+| D3 | `ConsoleView` doesn't show the turn order. | On `BATTLE_STARTED`, or at the first `TURN_STARTED` of a round, print the names in turn order. This needs the order from `Battle`, so agree on it with Member 1 first. | **Dropped** by team agreement. |
+| P2 | `SkillTreeScreen` can't empty a slot or move a skill to another slot. The display bug needs an empty middle slot, which the current game never creates. | Add "Empty a slot" to the loadout menu, and build the slot list from slot numbers instead of `getEquipped()`. | **Done by Member 1.** The slots are listed by number, a filled slot offers "Empty this slot", and skills already in a slot are not offered (empty the old slot to move one). `Hero.getSkillInSlot`, `Hero.unequipSkill` and `SkillLoadout.get` are new. The save and `copy()` keep empty slots now, and old saves still load. |
+| P3 | `SkillTreeScreen` reads `scanner.nextLine()` without `hasNextLine()`. It only crashes if the console input is closed. | Check `scanner.hasNextLine()` first, as `ConsoleInput.chooseOption` does, or reuse `PlayerInput.chooseOption` like `EquipmentScreen`. | **Done by Member 1.** One `readNumber()` method checks `hasNextLine()` and throws the same `IllegalStateException` as `ConsoleInput`. |
 
 ---
 
