@@ -10,6 +10,7 @@ import com.cse351.rpg.core.Unit;
 import com.cse351.rpg.data.ItemContent;
 import com.cse351.rpg.data.SkillCatalog;
 import com.cse351.rpg.data.UnitTypeRegistry;
+import com.cse351.rpg.hero.ExperienceSystem;
 import com.cse351.rpg.hero.Hero;
 import com.cse351.rpg.item.ItemCatalog;
 import com.cse351.rpg.level.LevelCatalog;
@@ -21,6 +22,7 @@ import com.cse351.rpg.save.GameSave;
 import com.cse351.rpg.save.SaveManager;
 import com.cse351.rpg.ui.ConsoleInput;
 import com.cse351.rpg.ui.ConsoleView;
+import com.cse351.rpg.ui.EquipmentScreen;
 import com.cse351.rpg.ui.SkillTreeScreen;
 
 import java.io.UncheckedIOException;
@@ -31,7 +33,7 @@ import java.util.Scanner;
 
 /**
  * The game flow: main menu, party selection and the 16-level campaign with rewards, auto-save,
- * the skill tree between levels and retrying from the save after a defeat. It wires the parts of
+ * the camp (skill tree and equipment) between levels and retrying from the save after a defeat. It wires the parts of
  * all three members together.
  */
 public class Game {
@@ -46,16 +48,20 @@ public class Game {
     private static final String QUIT = "Quit";
     private static final String OK = "OK";
     private static final int FIRST_OPTION = 0;
+    // Camp menu positions; option 0 is the next fight.
+    private static final int SKILL_TREE_OPTION = 1;
+    private static final int EQUIPMENT_OPTION = 2;
 
     private final PlayerInput input;
     private final SkillTreeScreen skillScreen;
+    private final EquipmentScreen equipmentScreen;
     private final SaveManager saves;
     private final ItemCatalog items;
     private final EventBus eventBus;
     private final PrototypeRegistry prototypes;
     private final LevelCatalog levels = new LevelCatalog();
     private final RewardTable rewards;
-    private final StandInExperienceSystem experience;
+    private final ExperienceSystem experience;
     private GameProgress progress = new GameProgress();
 
     /** Creates the game on the real console. */
@@ -73,12 +79,13 @@ public class Game {
          EventBus eventBus, Random random) {
         this.input = input;
         this.skillScreen = skillScreen;
+        this.equipmentScreen = new EquipmentScreen(input, items);
         this.saves = saves;
         this.items = items;
         this.eventBus = eventBus;
         this.prototypes = new PrototypeRegistry(new UnitTypeRegistry(), new SkillCatalog(), items);
         this.rewards = new RewardTable(random, items, eventBus, prototypes);
-        this.experience = new StandInExperienceSystem(eventBus);
+        this.experience = new ExperienceSystem(eventBus);
         eventBus.subscribe(experience);
     }
 
@@ -169,25 +176,36 @@ public class Game {
         autoSave();
     }
 
-    /** Lets the player manage skills. Returns false if they go back to the main menu. */
+    /** Lets the player manage skills and gear. Returns false if they go back to the main menu. */
     private boolean betweenLevels() {
         while (true) {
-            List<Hero> roster = progress.getRoster();
-            List<String> options = new ArrayList<>();
-            options.add("Fight level " + progress.getCurrentLevel());
-            roster.forEach(hero -> options.add("Skill tree: " + hero.getName()
-                    + " (" + hero.getSkillPoints() + " points)"));
-            options.add("Main menu");
+            List<String> options = List.of("Fight level " + progress.getCurrentLevel(),
+                    "Skill tree", "Equipment", "Main menu");
             int choice = input.chooseOption("Camp", options);
             if (choice == FIRST_OPTION) {
                 return true;
             }
-            if (choice > roster.size()) {
+            if (choice == SKILL_TREE_OPTION) {
+                skillScreen.open(chooseHero());
+            } else if (choice == EQUIPMENT_OPTION) {
+                equipmentScreen.open(chooseHero(), progress.getRoster(), progress.getOwnedItemIds());
+            } else {
                 return false;
             }
-            skillScreen.open(roster.get(choice - 1));
             autoSave();
         }
+    }
+
+    private Hero chooseHero() {
+        List<Hero> roster = progress.getRoster();
+        List<String> options = roster.stream().map(Game::describe).toList();
+        return roster.get(input.chooseOption("Which hero?", options));
+    }
+
+    private static String describe(Hero hero) {
+        int points = hero.getSkillPoints();
+        return hero.getName() + " (level " + hero.getLevel() + ", "
+                + points + (points == 1 ? " point)" : " points)");
     }
 
     private void autoSave() {

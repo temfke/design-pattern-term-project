@@ -72,9 +72,13 @@ class GameTest {
     }
 
     private void play(ScriptedPlayer player, SaveManager saves) {
+        play(player, saves, "");
+    }
+
+    private void play(ScriptedPlayer player, SaveManager saves, String skillScreenInput) {
         EventBus eventBus = new EventBus();
         eventBus.subscribe(events::add);
-        new Game(player, new SkillTreeScreen(new Scanner("")), saves, ItemContent.createCatalog(),
+        new Game(player, new SkillTreeScreen(new Scanner(skillScreenInput)), saves, ItemContent.createCatalog(),
                 eventBus, new Random(1)).start();
         assertTrue(player.menuChoices.isEmpty(), "Unused choices: " + player.menuChoices);
     }
@@ -97,6 +101,27 @@ class GameTest {
         assertEquals(2, count(EventType.LEVEL_CLEARED));
         assertTrue(count(EventType.XP_GAINED) > 0);
         assertTrue(saves.read().getRoster().stream().anyMatch(hero -> hero.templateId().equals("hero.ranger")));
+    }
+
+    @Test
+    void shouldOpenEquipmentFromCampWhenLevelIsWon() {
+        SaveManager saves = new SaveManager(folder.resolve("save.dat"));
+
+        play(new ScriptedPlayer(true, "New game", "Equipment", "Knight", "Done", "Main menu", "Quit"), saves);
+
+        // One save for the cleared level and one after the equipment screen closes.
+        assertEquals(2, count(EventType.GAME_SAVED));
+    }
+
+    @Test
+    void shouldSayOnePointWhenHeroHasOneSkillPoint() {
+        SaveManager saves = new SaveManager(folder.resolve("save.dat"));
+
+        // "0" is the Done choice of the skill tree screen.
+        play(new ScriptedPlayer(true, "New game", "Fight level 2", "Skill tree", "Knight (level 2, 1 point)",
+                "Main menu", "Quit"), saves, "0\n");
+
+        assertEquals(3, count(EventType.GAME_SAVED));
     }
 
     @Test
