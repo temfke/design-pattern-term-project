@@ -323,19 +323,19 @@ More detail on Mark and Burn:
 
 ## 7. Pattern mapping table (Member 1's rows)
 
-| Pattern | Role | Class | Package |
-|---|---|---|---|
-| Strategy (effects) | Strategy | `Effect` | `core` |
-| | ConcreteStrategy | `DamageEffect`, `HealEffect`, `ReviveEffect`, `ApplyStatusEffect`, `FreezeEffect`, `ApplyBuffEffect`, `GainApEffect` | `effect` |
-| | Context | `Skill` (a list of effects), `Item` (one effect) | `core` |
-| | Client | `SkillCatalog`, `ItemContent` (Member 3) build skills and items from effects | `data` |
-| Strategy (turn order) | Strategy | `TurnOrderStrategy` | `core` |
-| | ConcreteStrategy | `DexterityTurnOrder` | `combat` |
-| | Context | `Battle` | `combat` |
-| State | State | `UnitState` | `core` |
-| | ConcreteState | `NormalState`, `FrozenState`, `KnockedOutState` | `state` |
-| | Context | `Unit` | `core` |
-| | Transitions made by | `Battle` (knock-out), `FrozenState` (thaw), `FreezeEffect`, `ReviveEffect` | `combat`, `state`, `effect` |
+| Pattern | Problem it solves | Role | Class | Package |
+|---|---|---|---|---|
+| Strategy (effects) | 24 skills and the items are built from the same 7 actions, without one class per skill and without a `switch` in `Battle` | Strategy | `Effect` | `core` |
+| | | ConcreteStrategy | `DamageEffect`, `HealEffect`, `ReviveEffect`, `ApplyStatusEffect`, `FreezeEffect`, `ApplyBuffEffect`, `GainApEffect` | `effect` |
+| | | Context | `Skill` (a list of effects), `Item` (one effect) | `core` |
+| | | Client | `SkillCatalog`, `ItemContent` (Member 3) build skills and items from effects | `data` |
+| Strategy (turn order) | The turn order can be replaced without changing the battle loop | Strategy | `TurnOrderStrategy` | `core` |
+| | | ConcreteStrategy | `DexterityTurnOrder` | `combat` |
+| | | Context | `Battle` | `combat` |
+| State | Whether a unit can act depends on its condition (normal, frozen, knocked out), without flags and `if` checks spread across `Battle`, the effects and the AI | State | `UnitState` | `core` |
+| | | ConcreteState | `NormalState`, `FrozenState`, `KnockedOutState` | `state` |
+| | | Context | `Unit` | `core` |
+| | | Transitions made by | `Battle` (knock-out), `FrozenState` (thaw), `FreezeEffect`, `ReviveEffect` | `combat`, `state`, `effect` |
 
 Member 1's classes also take part in other members' patterns:
 - **Command:** `Battle` is the Invoker.
