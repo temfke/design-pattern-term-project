@@ -44,7 +44,7 @@ public class UseItemAction implements BattleAction {
     /** Returns the action's name, shown in the combat log. */
     @Override
     public String getName() {
-        return item.getName();
+        return "uses " + item.getName();
     }
 
     /**

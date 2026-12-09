@@ -37,7 +37,7 @@ public class ApplyBuffEffect implements Effect {
         }
         target.applyBuff(buff, turns);
         String message = target.getName() + " is " + buff.name().toLowerCase(Locale.ROOT)
-                + " for " + turns + " turn(s).";
+                + " for " + turns + (turns == 1 ? " turn." : " turns.");
         ctx.getEventBus().publish(new GameEvent(EventType.BUFF_APPLIED, message, target, turns));
     }
 }

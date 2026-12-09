@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -87,7 +88,7 @@ public class Battle {
         UnitState state = unit.getState();
         String message = state.canAct()
                 ? "It is " + unit.getName() + "'s turn."
-                : unit.getName() + " is " + state.getName() + " and skips the turn.";
+                : unit.getName() + " is " + state.getName().toLowerCase(Locale.ROOT) + " and skips the turn.";
         publish(EventType.TURN_STARTED, message, unit, unit.getAp());
         for (StatusEffect status : List.copyOf(unit.getStatuses())) {
             status.onTurnStart(unit, ctx);
@@ -104,7 +105,7 @@ public class Battle {
         if (action == null) {
             return;
         }
-        publish(EventType.ACTION_USED, unit.getName() + " uses " + action.getName() + ".", unit, 0);
+        publish(EventType.ACTION_USED, unit.getName() + " " + action.getName() + ".", unit, 0);
         action.execute(ctx);
         knockOutFallen(ctx);
     }
@@ -125,7 +126,8 @@ public class Battle {
         unit.tickBuffs();
         for (BuffType buff : before) {
             if (!unit.getBuffs().containsKey(buff)) {
-                publish(EventType.BUFF_EXPIRED, unit.getName() + " is no longer " + buff + ".", unit, 0);
+                String name = buff.name().toLowerCase(Locale.ROOT);
+                publish(EventType.BUFF_EXPIRED, unit.getName() + " is no longer " + name + ".", unit, 0);
             }
         }
     }
@@ -137,7 +139,8 @@ public class Battle {
             StatusEffect status = it.next();
             if (status.isExpired()) {
                 it.remove();
-                publish(EventType.STATUS_EXPIRED, unit.getName() + "'s " + status.getKind() + " wore off.", unit, 0);
+                String kind = status.getKind().name().toLowerCase(Locale.ROOT);
+                publish(EventType.STATUS_EXPIRED, unit.getName() + "'s " + kind + " wore off.", unit, 0);
             }
         }
     }

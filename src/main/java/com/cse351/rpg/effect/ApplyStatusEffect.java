@@ -8,7 +8,6 @@ import com.cse351.rpg.core.StatusKind;
 import com.cse351.rpg.core.Unit;
 import com.cse351.rpg.status.StatusFactory;
 
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -42,7 +41,16 @@ public class ApplyStatusEffect implements Effect {
             return;
         }
         target.addStatus(FACTORY.create(kind, value, turns));
-        String message = target.getName() + " is affected by " + kind.name().toLowerCase(Locale.ROOT) + ".";
+        String message = target.getName() + " is " + describe(kind) + ".";
         ctx.getEventBus().publish(new GameEvent(EventType.STATUS_APPLIED, message, target, turns));
+    }
+
+    // How a unit with the status is described in the log, for example "Knight is shielded."
+    private static String describe(StatusKind kind) {
+        return switch (kind) {
+            case SHIELD -> "shielded";
+            case MARK -> "marked";
+            case BURN -> "burning";
+        };
     }
 }

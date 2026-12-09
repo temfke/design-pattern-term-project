@@ -69,7 +69,7 @@ class EnemyAITest {
             seen.add(ai.chooseAction(goblin, against(goblin)).getName());
         }
 
-        assertEquals(Set.of("Attack Cleric", "skill Power Slash"), seen);
+        assertEquals(Set.of("attacks Cleric", "uses skill Power Slash"), seen);
     }
 
     @Test
@@ -79,7 +79,7 @@ class EnemyAITest {
 
         BattleAction action = new RandomAI(new Random(1)).chooseAction(goblin, against(goblin));
 
-        assertTrue(action.getName().startsWith("Attack"));
+        assertTrue(action.getName().startsWith("attacks"));
         assertSame(goblin, action.getUser());
     }
 
@@ -93,7 +93,7 @@ class EnemyAITest {
         BattleAction action = new AggressiveAI().chooseAction(wolf, ctx);
         action.execute(ctx);
 
-        assertEquals("skill Bite", action.getName());
+        assertEquals("uses skill Bite", action.getName());
         assertTrue(cleric.getCurrentHp() < 20);
         assertEquals(knightHp, knight.getCurrentHp());
     }
@@ -114,7 +114,7 @@ class EnemyAITest {
 
         BattleAction action = new BossAI(calmMarker()).chooseAction(boss, against(boss));
 
-        assertEquals("skill Cataclysm", action.getName());
+        assertEquals("uses skill Cataclysm", action.getName());
     }
 
     @Test
@@ -124,6 +124,6 @@ class EnemyAITest {
 
         BattleAction action = new BossAI(calmMarker()).chooseAction(boss, against(boss));
 
-        assertEquals("Attack Cleric", action.getName());
+        assertEquals("attacks Cleric", action.getName());
     }
 }

@@ -38,7 +38,7 @@ public class UseSkillAction implements BattleAction {
     /** Returns the action's name, shown in the combat log. */
     @Override
     public String getName() {
-        return "skill " + skill.getName();
+        return "uses skill " + skill.getName();
     }
 
     /** Returns the unit that performs this action. */

@@ -51,7 +51,8 @@ public class BurnStatus implements StatusEffect {
     public void onTurnStart(Unit owner, BattleContext ctx) {
         if (!owner.isKnockedOut()) {
             int dealt = owner.takeDamage(burnDamage(owner));
-            String message = owner.getName() + " takes " + dealt + " fire damage from Burn (" + stacks + " stacks).";
+            String message = owner.getName() + " takes " + dealt + " fire damage from Burn ("
+                    + stacks + (stacks == 1 ? " stack)." : " stacks).");
             ctx.getEventBus().publish(new GameEvent(EventType.DAMAGE_DEALT, message, owner, dealt));
         }
         turnsLeft--;

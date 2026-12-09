@@ -30,7 +30,9 @@ public class HealEffect implements Effect {
         int before = target.getCurrentHp();
         target.heal((int) Math.round(target.getMaxHp() * percentOfMaxHp));
         int healed = target.getCurrentHp() - before;
-        String message = target.getName() + " recovers " + healed + " HP.";
+        String message = healed > 0
+                ? target.getName() + " recovers " + healed + " HP."
+                : target.getName() + " is already at full HP.";
         ctx.getEventBus().publish(new GameEvent(EventType.HEALED, message, target, healed));
     }
 }

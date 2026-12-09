@@ -30,7 +30,7 @@ public class FreezeEffect implements Effect {
         FrozenState frozen = new FrozenState(turns);
         target.setState(frozen);
         int turnsLeft = frozen.getTurnsLeft();
-        String message = target.getName() + " is frozen for " + turnsLeft + " turn(s).";
+        String message = target.getName() + " is frozen for " + turnsLeft + (turnsLeft == 1 ? " turn." : " turns.");
         ctx.getEventBus().publish(new GameEvent(EventType.STATUS_APPLIED, message, target, turnsLeft));
     }
 }

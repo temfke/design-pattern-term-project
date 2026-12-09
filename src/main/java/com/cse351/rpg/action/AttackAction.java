@@ -35,7 +35,7 @@ public class AttackAction implements BattleAction {
     /** Returns the action's name, shown in the combat log. */
     @Override
     public String getName() {
-        return "Attack " + target.getName();
+        return "attacks " + target.getName();
     }
 
     /** Returns the unit that performs this action. */
