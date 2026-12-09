@@ -148,7 +148,9 @@ design/                          UML design and diagrams
 - [`design/rpg-uml-design.pdf`](design/rpg-uml-design.pdf): the class design, with the rules table, the ownership table, the full class diagram and one page per pattern.
 - [`design/diagrams/`](design/diagrams/): the same diagrams as PNG images.
 - [`design/RPG term project team roadmap and conventions.pdf`](design/RPG%20term%20project%20team%20roadmap%20and%20conventions.pdf): the team plan and the coding conventions.
-- Design document with the pattern explanations, trade-offs and sequence diagrams: **TODO: add the link**.
+- [`design/docs/member1-documentation.md`](design/docs/member1-documentation.md): Member 1, combat. Strategy and State, with trade-offs and sequence diagrams.
+- [`design/docs/member2-documentation.md`](design/docs/member2-documentation.md): Member 2, heroes, actions and items. Command, Decorator and Observer.
+- [`design/docs/member3-documentation.md`](design/docs/member3-documentation.md): Member 3, world and progress. Flyweight, Prototype, Memento and the enemy AI.
 - Video presentation (YouTube, unlisted): **TODO: add the link**.
 
 ## Team
