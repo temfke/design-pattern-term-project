@@ -152,7 +152,7 @@ design/                          UML design and diagrams
 - [`design/docs/member1-documentation.md`](design/docs/member1-documentation.md): Member 1, combat. Strategy and State, with trade-offs and sequence diagrams.
 - [`design/docs/member2-documentation.md`](design/docs/member2-documentation.md): Member 2, heroes, actions and items. Command, Decorator and Observer.
 - [`design/docs/member3-documentation.md`](design/docs/member3-documentation.md): Member 3, world and progress. Flyweight, Prototype, Memento and the enemy AI.
-- Video presentation (YouTube, unlisted): **TODO: add the link**.
+- [Video presentation](https://www.youtube.com/watch?v=jfRS6T4DGjc) (YouTube, unlisted): the problem, the patterns and why they were chosen, a live demo, and each member presenting their own part.
 
 ## Team
 
