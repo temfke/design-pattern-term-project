@@ -145,6 +145,7 @@ design/                          UML design and diagrams
 
 ## Documentation
 
+- [`design/design-document.pdf`](design/design-document.pdf): the design document. It has the overview, the pattern mapping table, the class diagrams, the 8 patterns with their trade-offs and sequence diagrams, and the AI tool usage.
 - [`design/rpg-uml-design.pdf`](design/rpg-uml-design.pdf): the class design, with the rules table, the ownership table, the full class diagram and one page per pattern.
 - [`design/diagrams/`](design/diagrams/): the same diagrams as PNG images.
 - [`design/RPG term project team roadmap and conventions.pdf`](design/RPG%20term%20project%20team%20roadmap%20and%20conventions.pdf): the team plan and the coding conventions.
